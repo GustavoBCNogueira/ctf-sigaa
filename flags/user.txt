@@ -1,0 +1,1 @@
+CTF{sqli_deu_acesso_de_usuario_bem_vindo}
