@@ -1,0 +1,81 @@
+# ---------- STAGE 1: build do binário SUID ----------
+FROM debian:bookworm-slim AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc make \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+COPY build/privesc/aprova_aluno.c build/privesc/Makefile ./
+RUN make
+
+
+# ---------- STAGE 2: embutir hash na imagem via esteganografia ----------
+FROM debian:bookworm-slim AS stego
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    steghide \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /stego
+COPY build/web/login/assets/mural.jpg ./mural.jpg
+# o arquivo secreto.txt NÃO é versionado puro no repo público;
+# é gerado em build a partir de um ARG passado no momento da build
+ARG PROF_HASH
+RUN echo "${PROF_HASH}" > secreto.txt \
+    && steghide embed -cf mural.jpg -ef secreto.txt -p "unb2026tac" -z 9
+
+
+# ---------- STAGE 3: imagem final ----------
+FROM debian:bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    apache2 php php-mysqli php-mysql \
+    mariadb-server \
+    openssh-server \
+    supervisor \
+    && rm -rf /var/lib/apt/lists/*
+
+# --- usuários do sistema ---
+# usuário sem privilégios obtido via SQLi (senha setada via build arg/script)
+ARG USER_PASS_HASH
+RUN useradd -m -s /bin/bash aluno.monitor \
+    && usermod -p "${USER_PASS_HASH}" aluno.monitor
+
+# --- binário SUID vulnerável ---
+COPY --from=builder /build/aprova_aluno /usr/local/bin/aprova_aluno
+RUN chown root:root /usr/local/bin/aprova_aluno \
+    && chmod 4755 /usr/local/bin/aprova_aluno \
+    && touch /var/log/notas.log \
+    && chmod 666 /var/log/notas.log
+
+# --- aplicação web ---
+COPY build/web/login/ /var/www/html/login/
+COPY build/web/sigaa_legacy/ /var/www/html/sigaa_legacy/
+COPY --from=stego /stego/mural.jpg /var/www/html/login/assets/mural.jpg
+COPY build/web/apache-vhost.conf /etc/apache2/sites-available/000-default.conf
+
+# --- banco de dados ---
+COPY build/mysql/init.sql /docker-entrypoint-initdb.d/init.sql
+
+# --- ssh ---
+COPY build/ssh/sshd_config /etc/ssh/sshd_config
+RUN mkdir -p /run/sshd
+
+# --- flags ---
+COPY flags/user.txt /home/aluno.monitor/user.txt
+RUN chown aluno.monitor:aluno.monitor /home/aluno.monitor/user.txt \
+    && chmod 600 /home/aluno.monitor/user.txt
+COPY flags/root.txt /root/root.txt
+RUN chmod 600 /root/root.txt
+
+# --- orquestração de serviços (sem systemd) ---
+COPY build/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY build/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+EXPOSE 80 22
+
+ENTRYPOINT ["/entrypoint.sh"]

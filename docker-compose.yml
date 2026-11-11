@@ -1,0 +1,14 @@
+services:
+  ctf-sigaa:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROF_HASH: "5f4dcc3b5aa765d61d8327deb882cf99"   # exemplo
+        USER_PASS_HASH: "$$6$$exemplo$$hashcriptografado"
+      platforms:
+        - linux/amd64
+    image: ctf-sigaa:1.0
+    ports:
+      - "8080:80"
+      - "2222:22"
