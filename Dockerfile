@@ -2,13 +2,12 @@
 FROM debian:bookworm-slim AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc make \
+    build-essential \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /build
 COPY build/privesc/aprova_aluno.c build/privesc/Makefile ./
 RUN make
-
 
 # ---------- STAGE 2: embutir hash na imagem via esteganografia ----------
 FROM debian:bookworm-slim AS stego
