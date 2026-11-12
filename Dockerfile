@@ -37,6 +37,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     supervisor \
     && rm -rf /var/lib/apt/lists/*
 
+RUN mkdir -p /var/run/apache2 /var/lock/apache2 \
+    && chown -R www-data:www-data /var/run/apache2 /var/lock/apache2
 # --- usuários do sistema ---
 # usuário sem privilégios obtido via SQLi (senha setada via build arg/script)
 ARG USER_PASS_HASH
