@@ -28,8 +28,8 @@ CREATE TABLE IF NOT EXISTS usuarios (
 
 INSERT IGNORE INTO usuarios (nome, login, senha, cargo) VALUES
     ('Prof. Ricardo Silva',        'professor.silva', 'professor123',     'professor'),
-    ('Coordenação Acadêmica TAC',  'coord.tac',        'coordTAC#2025',    'coordenador'),
-    ('Monitor de Matrículas',      'aluno.monitor',    'matriculaUnB2026', 'sistema');
+    ('Coordenacao Academica TAC',  'coord.tac',        'coordTAC#2025',    'coordenador'),
+    ('Monitor de Matriculas',      'aluno.monitor',    'matriculaUnB2026', 'sistema');
 
 -- ---------------------------------------------------------
 -- Tabela: matriculas
@@ -48,10 +48,10 @@ CREATE TABLE IF NOT EXISTS matriculas (
 ) ENGINE=InnoDB;
 
 INSERT IGNORE INTO matriculas (aluno, matricula, mencao, disciplina) VALUES
-    ('Gabriel Augusto Ferreira',   '190012345', 'MM', 'Cálculo 1'),
+    ('Gabriel Augusto Ferreira',   '190012345', 'MM', 'Calculo 1'),
     ('Mariana Costa Lima',         '190023456', 'SS', 'Arquitetura de Computadores'),
     ('Pedro Henrique Souza',      '200034567', 'MI', 'Estrutura de Dados'),
-    ('João Victor Almeida',        '200045678', 'II', 'Técnicas de Ataque e Contramedidas'),
+    ('Joao Victor Almeida',        '200045678', 'II', 'Topicos Avancados em Computadores'),
     ('Fernanda Oliveira Santos',   '200056789', 'SS', 'Redes de Computadores'),
     ('Lucas Martins Pereira',      '210067890', 'MM', 'Sistemas Operacionais'),
     ('Camila Rodrigues Alves',     '210078901', 'MS', 'Engenharia de Software'),
