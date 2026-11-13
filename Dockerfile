@@ -37,6 +37,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     supervisor \
     && rm -rf /var/lib/apt/lists/*
 
+# diretórios de runtime necessários para apache e mariadb
+RUN mkdir -p /run/mysqld /var/run/apache2 /var/lock/apache2 \
+    && chown -R mysql:mysql /run/mysqld \
+    && chown -R www-data:www-data /var/run/apache2 /var/lock/apache2
+
 RUN mkdir -p /var/run/apache2 /var/lock/apache2 \
     && chown -R www-data:www-data /var/run/apache2 /var/lock/apache2
 # --- usuários do sistema ---

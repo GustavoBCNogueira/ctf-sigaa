@@ -4,8 +4,8 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        PROF_HASH: "5f4dcc3b5aa765d61d8327deb882cf99"   # exemplo
-        USER_PASS_HASH: "$$6$$exemplo$$hashcriptografado"
+        PROF_HASH: "482c811da5d5b4bc6d497ffa98491e38"
+        USER_PASS_HASH: "$$6$$umSaltQualquer$$HzT3k9vQ1X8fJ2mN7bR4wL6pY0cD5sA1eK8tU3vW9xZ2qF7gH4jM6nP0rS3tV5y"
       platforms:
         - linux/amd64
     image: ctf-sigaa:1.0
