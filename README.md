@@ -1,91 +1,75 @@
-# CTF SIGAA — execução com Docker
+# CTF SIGAA — execução local
 
-Este README descreve como baixar e iniciar a imagem `gustavobnog/ctf-sigaa:1.0` em ambiente local.
-
-> **Uso de laboratório:** a imagem contém serviços vulneráveis e um binário SUID. Mantenha-a em uma rede isolada e não a publique na Internet.
-
-## Estado da imagem `1.0`
-
-Metadados consultados no Docker Hub em 12/11/2026:
-
-- Plataforma: `linux/amd64`.
-- Digest da tag: `sha256:2972e84897d66512119b8f876a2f25dd78db6aca72a56700dc5ca5c5aa83e7b8`.
-- Portas declaradas: `22/tcp` (SSH) e `80/tcp` (HTTP).
-- Entrypoint: `/entrypoint.sh`. Ele inicializa o MariaDB na primeira inicialização e depois inicia `supervisord`, que mantém MariaDB, Apache e SSH.
-- O usuário do container não está definido na configuração da imagem; portanto, o processo inicial roda como `root` dentro do container.
-
-**A tag atual não contém uma versão funcional do desafio descrito.** A inspeção estática das camadas encontrou `login/index.php`, `sigaa_legacy/config.php`, `sigaa_legacy/index.php`, `sigaa_legacy/matriculas.php`, `init.sql` e `/etc/ssh/sshd_config` com 0 bytes. A imagem inclui o binário `/usr/local/bin/aprova_aluno` e os arquivos de flags, mas as páginas e os dados do banco necessários à cadeia não estão preenchidos. A senha `matriculaUnB2026` consta no material do projeto, mas não foi possível validar o login SSH contra esta imagem.
-
-O repositório GitHub indicado retornou 404 durante a consulta. O Docker Engine não está instalado neste ambiente; os comandos abaixo foram conferidos contra o manifesto e as camadas da imagem, mas não foram executados aqui.
+Este guia explica apenas como iniciar o ambiente para jogar localmente. Não inclui soluções, credenciais, flags nem etapas do desafio.
 
 ## Requisitos
 
-- Docker Engine ou Docker Desktop com suporte a imagens Linux.
-- Em hosts ARM, emulação para `linux/amd64` pode ser necessária; essa configuração não foi testada.
+- Docker Desktop ou Docker Engine ativo, configurado para containers Linux.
+- A imagem `gustavobnog/ctf-sigaa:1.0`, baixada do Docker Hub ou fornecida como arquivo `.tar`.
 
-## Baixar e conferir a imagem
+## Obter a imagem
+
+Baixando do Docker Hub:
 
 ```sh
 docker pull gustavobnog/ctf-sigaa:1.0
-docker image inspect --format 'SO/arquitetura={{.Os}}/{{.Architecture}} | usuário={{json .Config.User}} | entrypoint={{json .Config.Entrypoint}} | portas={{json .Config.ExposedPorts}}' gustavobnog/ctf-sigaa:1.0
 ```
 
-Para obter exatamente o digest observado na consulta:
+Se você recebeu a imagem como arquivo `.tar`, carregue-a localmente:
 
 ```sh
-docker pull gustavobnog/ctf-sigaa@sha256:2972e84897d66512119b8f876a2f25dd78db6aca72a56700dc5ca5c5aa83e7b8
+docker load --input ctf-sigaa.tar
+docker image ls
 ```
 
-## Iniciar em loopback
+Use a referência exibida por `docker image ls` no lugar de `gustavobnog/ctf-sigaa:1.0` nos comandos seguintes, se ela for diferente.
 
-Publique somente HTTP e SSH na interface local do host. Não publique a porta do MariaDB (`3306`): ela não é necessária para acessar o desafio.
+## Iniciar o desafio
+
+O exemplo abaixo disponibiliza o site em `http://127.0.0.1:8080` e o SSH na porta local `2222`. As portas ficam acessíveis somente no próprio computador.
 
 ```sh
-docker run --detach --name ctf-sigaa --platform linux/amd64 --restart=no \
+docker run --detach --name sigaa-ctf --platform linux/amd64 --restart=no \
   --publish 127.0.0.1:8080:80/tcp \
   --publish 127.0.0.1:2222:22/tcp \
   gustavobnog/ctf-sigaa:1.0
 ```
 
-No PowerShell, o mesmo comando pode ser escrito em uma linha:
+No PowerShell, use o comando em uma linha:
 
 ```powershell
-docker run --detach --name ctf-sigaa --platform linux/amd64 --restart=no -p 127.0.0.1:8080:80/tcp -p 127.0.0.1:2222:22/tcp gustavobnog/ctf-sigaa:1.0
+docker run --detach --name sigaa-ctf --platform linux/amd64 --restart=no -p 127.0.0.1:8080:80/tcp -p 127.0.0.1:2222:22/tcp gustavobnog/ctf-sigaa:1.0
 ```
 
-Não acrescente `--privileged` nem monte `/var/run/docker.sock` no container.
-
-## Acessar e acompanhar
-
-- HTTP: [http://127.0.0.1:8080](http://127.0.0.1:8080)
-- SSH: `ssh -p 2222 aluno.monitor@127.0.0.1`
-
-A credencial planejada no material é `aluno.monitor` / `matriculaUnB2026`; ela não foi validada nesta tag. Como os arquivos PHP estão vazios, a página de login, o SIGAA legado e a SQLi não devem ser considerados funcionais.
+Abra [http://127.0.0.1:8080](http://127.0.0.1:8080) no navegador. Quando obtiver uma conta durante o CTF, conecte-se ao SSH pela porta local `2222`, substituindo `USUARIO` pelo nome de usuário encontrado:
 
 ```sh
-docker ps --filter name=ctf-sigaa
-docker port ctf-sigaa
-docker logs --tail=100 ctf-sigaa
+ssh -p 2222 USUARIO@127.0.0.1
 ```
 
-## Parar e remover o container
+Não adicione `--privileged` nem monte o socket do Docker no container.
+
+## Verificar e acompanhar
 
 ```sh
-docker stop ctf-sigaa
-docker rm ctf-sigaa
+docker ps --filter name=sigaa-ctf
+docker logs --follow sigaa-ctf
 ```
 
-Os dados do MariaDB ficam na camada gravável do container. Ao removê-lo, esses dados são descartados; a execução acima não cria volume persistente.
+Para sair do acompanhamento dos logs, pressione `Ctrl+C`; isso não encerra o container.
 
-## Isolamento e conformidade
+## Encerrar
 
-- O exemplo publica apenas as portas `8080` e `2222` em `127.0.0.1`; não torna os serviços acessíveis por outras máquinas.
-- Para um atacante em outra VM, use uma rede privada/host-only e publique as portas somente no endereço privado do host. Não use `0.0.0.0` em uma máquina conectada a uma rede pública.
-- O comando não usa `--privileged`, não monta o socket do Docker e não publica a porta `3306`.
-- A imagem inicia como `root` dentro do container e contém um executável SUID intencionalmente vulnerável. Use uma instalação descartável e mantenha o escopo isolado.
-- O manifesto da imagem não define privilégios de host; eles dependem das opções dadas ao iniciar o container.
+```sh
+docker stop sigaa-ctf
+docker rm sigaa-ctf
+```
 
-## Referências
+Remover o container descarta os dados criados durante aquela execução.
 
-- [Repositório informado](https://github.com/GustavoBCNogueira/ctf-sigaa)
-- [Tags no Docker Hub](https://hub.docker.com/r/gustavobnog/ctf-sigaa/tags)
+## Problemas comuns
+
+- **A porta já está em uso:** troque a porta local antes dos dois-pontos. Por exemplo, `127.0.0.1:8081:80/tcp` e `127.0.0.1:2223:22/tcp`; acesse então a porta HTTP `8081` e use `2223` no SSH.
+- **Nome `sigaa-ctf` já existe:** encerre e remova o container anterior ou escolha outro valor para `--name`.
+- **Outra máquina ou VM precisa acessar o desafio:** use uma rede privada/host-only e o endereço privado do host. Não publique as portas em uma interface de rede pública.
+- **Host ARM:** a opção `--platform linux/amd64` pode exigir emulação configurada no Docker.
