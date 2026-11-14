@@ -22,7 +22,7 @@ COPY build/web/login/assets/mural.jpg ./mural.jpg
 # é gerado em build a partir de um ARG passado no momento da build
 ARG PROF_HASH
 RUN echo "${PROF_HASH}" > secreto.txt \
-    && steghide embed -cf mural.jpg -ef secreto.txt -p "unb2026tac" -z 9
+    && steghide embed -cf mural.jpg -ef secreto.txt -p "" -z 9
 
 
 # ---------- STAGE 3: imagem final ----------

@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        PROF_HASH: "482c811da5d5b4bc6d497ffa98491e38"
+        PROF_HASH: "professor.silva:a4b0b69109a4ed01021ac575e92f49a0"
         USER_PASS_HASH: "$$6$$umSaltQualquer$$HzT3k9vQ1X8fJ2mN7bR4wL6pY0cD5sA1eK8tU3vW9xZ2qF7gH4jM6nP0rS3tV5y"
       platforms:
         - linux/amd64
