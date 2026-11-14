@@ -71,11 +71,11 @@ COPY build/ssh/sshd_config /etc/ssh/sshd_config
 RUN mkdir -p /run/sshd
 
 # --- flags ---
-COPY flags/user.txt /home/aluno.monitor/user.txt
-RUN chown aluno.monitor:aluno.monitor /home/aluno.monitor/user.txt \
-    && chmod 600 /home/aluno.monitor/user.txt
-COPY flags/root.txt /root/root.txt
-RUN chmod 600 /root/root.txt
+COPY flags/prova.txt /home/aluno.monitor/prova.txt
+RUN chown aluno.monitor:aluno.monitor /home/aluno.monitor/prova.txt \
+    && chmod 600 /home/aluno.monitor/prova.txt
+COPY flags/gabarito.txt /root/gabarito.txt
+RUN chmod 600 /root/gabarito.txt
 
 # --- orquestração de serviços (sem systemd) ---
 COPY build/supervisord.conf /etc/supervisor/conf.d/supervisord.conf

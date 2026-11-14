@@ -82,13 +82,11 @@
 
     <div class="main-container">
         <div class="painel">
-            <h2>Consulta de Matrículas</h2>
+            <h2>Consulta de Monitoria por Turma</h2>
             <form method="GET" action="matriculas.php">
-                <div class="form-group">
-                    <label for="id">ID da matrícula:</label>
-                    <input type="text" id="id" name="id" placeholder="Ex: 4" required>
-                </div>
-                <button type="submit" class="btn-consultar">CONSULTAR</button>
+                <label>ID da turma:</label>
+                <input type="text" name="id" placeholder="Ex: 1" required>
+                <button type="submit">Consultar</button>
             </form>
         </div>
     </div>

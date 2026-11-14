@@ -1,13 +1,18 @@
 <?php
 require_once 'config.php';
 
-$id = $_GET['id'] ?? '';
+$id = $_GET['id'] ?? '';   // agora representa o ID da turma
 $resultado = [];
 $erro = '';
 
 if ($id !== '') {
     // ATENÇÃO: consulta vulnerável a SQL Injection — concatenação direta.
-    $query = "SELECT id, aluno, matricula, mencao, disciplina FROM matriculas WHERE id = '$id'";
+    $query = "SELECT m.id, u.nome, u.username, t.disciplina
+              FROM monitor m
+              JOIN aluno a   ON m.aluno_id = a.id
+              JOIN usuario u ON a.usuario_id = u.id
+              JOIN turma t   ON m.turma_id = t.id
+              WHERE t.id = '$id'";
     $res = $conn->query($query);
 
     if ($res) {
@@ -19,6 +24,7 @@ if ($id !== '') {
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -91,13 +97,12 @@ if ($id !== '') {
                 <p class="erro">Nenhum registro encontrado.</p>
             <?php else: ?>
                 <table>
-                    <tr><th>ID</th><th>Aluno</th><th>Matrícula</th><th>Menção</th><th>Disciplina</th></tr>
+                    <tr><th>ID</th><th>Nome</th><th>Usuário</th><th>Disciplina</th></tr>
                     <?php foreach ($resultado as $row): ?>
                         <tr>
                             <td><?php echo htmlspecialchars($row['id']); ?></td>
-                            <td><?php echo htmlspecialchars($row['aluno']); ?></td>
-                            <td><?php echo htmlspecialchars($row['matricula']); ?></td>
-                            <td><?php echo htmlspecialchars($row['mencao']); ?></td>
+                            <td><?php echo htmlspecialchars($row['nome']); ?></td>
+                            <td><?php echo htmlspecialchars($row['username']); ?></td>
                             <td><?php echo htmlspecialchars($row['disciplina']); ?></td>
                         </tr>
                     <?php endforeach; ?>
