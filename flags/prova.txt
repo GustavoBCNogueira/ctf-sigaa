@@ -1,1 +1,33 @@
-TAC{sqli_deu_acesso_de_usuario_bem_vindo}
+TAC{
+
+1. Para que serve a ferramenta Hydra?
+a) Para analisar o espaço em disco e corrigir erros no sistema de arquivos.
+b) Para testar tentativas de autenticação em serviços de rede, usando listas de usuários e senhas, em avaliações autorizadas.
+c) Para criar páginas web e hospedar sites.
+d) Para criptografar arquivos automaticamente.
+
+2. O que a ferramenta Nmap faz?
+a) Varre redes para identificar hosts e serviços, incluindo portas abertas.
+b) Recupera arquivos apagados de um disco rígido.
+c) Remove vírus de um computador.
+d) Cria senhas aleatórias para contas de usuário.
+
+3. Qual serviço é normalmente associado à porta 80?
+a) SSH
+b) DNS
+c) HTTP (web)
+d) SMTP
+
+4. Para que serve o site GTFOBins?
+a) Para consultar uma lista de binários Unix/Linux que podem ser explorados em certos contextos de configuração, útil em auditorias de segurança.
+b) Para hospedar máquinas virtuais na nuvem.
+c) Para verificar a disponibilidade de domínios.
+d) Para criar regras de firewall automaticamente.
+
+5. O que o comando sudo -l faz no terminal Linux?
+a) Lista os arquivos ocultos do diretório atual.
+b) Mostra quais comandos o usuário atual pode executar usando sudo, conforme as permissões configuradas.
+c) Altera a senha do usuário root.
+d) Encerra todos os processos iniciados pelo usuário.
+
+}

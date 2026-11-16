@@ -1,1 +1,8 @@
-TAC{aprova_aluno_path_hijacking_root_fica_ai}
+TAC{
+	GABARITO
+	1. b
+	2. a
+	3. c
+	4. a
+	5. b
+}
