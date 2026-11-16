@@ -34,6 +34,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     apache2 php php-mysqli php-mysql \
     mariadb-server \
     openssh-server \
+    sudo \
+    python3 \
+    vim \
     supervisor \
     && rm -rf /var/lib/apt/lists/*
 
@@ -48,7 +51,9 @@ RUN mkdir -p /var/run/apache2 /var/lock/apache2 \
 # usuário sem privilégios obtido via SQLi (senha setada via build arg/script)
 ARG USER_PASS_HASH
 RUN useradd -m -s /bin/bash aluno.monitor \
-    && usermod -p "${USER_PASS_HASH}" aluno.monitor
+    && usermod -p "${USER_PASS_HASH}" aluno.monitor \
+    && echo "aluno.monitor ALL=(ALL) NOPASSWD: /usr/bin/vim" >> /etc/sudoers.d/aluno_monitor \
+    && chmod 0440 /etc/sudoers.d/aluno_monitor
 
 # --- binário SUID vulnerável ---
 COPY --from=builder /build/aprova_aluno /usr/local/bin/aprova_aluno
