@@ -20,7 +20,7 @@ WORKDIR /stego
 COPY build/web/login/assets/mural.jpg ./mural.jpg
 # o arquivo secreto.txt NÃO é versionado puro no repo público;
 # é gerado em build a partir de um ARG passado no momento da build
-ARG PROF_HASH
+ARG PROF_HASH="professor.silva:a4b0b69109a4ed01021ac575e92f49a0"
 RUN echo "${PROF_HASH}" > secreto.txt \
     && steghide embed -cf mural.jpg -ef secreto.txt -p "" -z 9
 
@@ -49,7 +49,7 @@ RUN mkdir -p /var/run/apache2 /var/lock/apache2 \
     && chown -R www-data:www-data /var/run/apache2 /var/lock/apache2
 # --- usuários do sistema ---
 # usuário sem privilégios obtido via SQLi (senha setada via build arg/script)
-ARG USER_PASS_HASH
+ARG USER_PASS_HASH="\$6\$unb2026\$tLW9rn7/hP5bACUJVjMxXI0s3qH.ojWI0Ixx9h9sRvusIbghvLJ2YSEo17jho4r4Z867gQ3jYpAfU.eoFDpw00"
 RUN useradd -m -s /bin/bash aluno.monitor \
     && usermod -p "${USER_PASS_HASH}" aluno.monitor \
     && echo "aluno.monitor ALL=(ALL) NOPASSWD: /usr/bin/vim" >> /etc/sudoers.d/aluno_monitor \

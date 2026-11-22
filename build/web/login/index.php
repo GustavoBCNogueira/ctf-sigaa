@@ -294,6 +294,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <img src="assets/mural.jpg" alt="Mural de avisos da coordenação">
                 Mural de Avisos da Coordenação — atualizado recentemente.
             </div>
+            <!--
+            NOTAS DO DEV:
+              SELECT m.id, u.nome, u.username, t.disciplina
+              FROM monitor m
+              JOIN aluno a   ON m.aluno_id = a.id
+              JOIN usuario u ON a.usuario_id = u.id
+              JOIN turma t   ON m.turma_id = t.id
+              WHERE t.id = '$id'
+
+            SANITIZAR CAMPO $id
+            -->
         </div>
     </div>
 
